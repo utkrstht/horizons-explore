@@ -8,13 +8,14 @@ const TYPE_LABELS = {
   mobile_app: "Mobile",
 };
 
+const API = document.currentScript.dataset.api || "http://127.0.0.1:6767/projects.json";
 let projects = [];
 let filtered = [];
 let activeTypes = new Set();
 
 async function load() {
   try {
-    const resp = await fetch("projects.json");
+    const resp = await fetch(API);
     projects = await resp.json();
     projects.sort((a, b) => a.projectId - b.projectId);
   } catch {
