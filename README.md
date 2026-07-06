@@ -10,6 +10,11 @@ woa pretty ui
 fym why  
 i wan see project  
 
+## ai usage
+very.
+frontend theme
+scraper first revision
+
 ## epic outro
 made with very love
 ily twin <3

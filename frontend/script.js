@@ -9,6 +9,7 @@ const TYPE_LABELS = {
 };
 
 const API = document.currentScript.dataset.api || "http://127.0.0.1:6767/projects.json";
+const ORIGIN = API.replace(/\/projects\.json.*$/, "");
 let projects = [];
 let filtered = [];
 let activeTypes = new Set();
@@ -134,8 +135,92 @@ function openModal(p) {
   if (p.readmeUrl) addLink(p.readmeUrl, "README");
   if (p.journalUrl) addLink(p.journalUrl, "Journal");
 
+  const existingReport = document.getElementById("reportWrap");
+  if (!existingReport) {
+    const wrap = document.createElement("div");
+    wrap.id = "reportWrap";
+    wrap.className = "report-wrap";
+    wrap.innerHTML = `
+      <button class="report-toggle" id="reportToggle">Report this project</button>
+      <div class="report-form" id="reportForm">
+        <div class="cdrop" id="reportReason">
+          <button class="cdrop-trigger" id="reportReasonTrigger">Select a reason...</button>
+          <div class="cdrop-menu" id="reportReasonMenu">
+            <button class="cdrop-opt" data-value="ai-generated">AI-generated content</button>
+            <button class="cdrop-opt" data-value="fraud">Hackatime Fraud</button>
+            <button class="cdrop-opt" data-value="inappropriate">Inappropriate content</button>
+            <button class="cdrop-opt" data-value="other">Other</button>
+          </div>
+        </div>
+        <textarea id="reportDetails" placeholder="Optional details..." rows="2"></textarea>
+        <input id="reportContact" placeholder="Slack User ID (get from #what-is-my-slack-id)" autocomplete="off">
+        <div class="report-actions">
+          <button class="report-cancel" id="reportCancel">Cancel</button>
+          <button class="report-submit" id="reportSubmit">Submit report</button>
+        </div>
+        <p class="report-thanks" id="reportThanks">Report submitted. Thanks.</p>
+      </div>`;
+    document.getElementById("modalLinks").after(wrap);
+    document.getElementById("reportToggle").addEventListener("click", () => {
+      document.getElementById("reportForm").classList.toggle("open");
+    });
+    document.getElementById("reportCancel").addEventListener("click", () => {
+      document.getElementById("reportForm").classList.remove("open");
+    });
+    document.getElementById("reportSubmit").addEventListener("click", submitReport);
+    setupCustomDropdown();
+  }
+  document.getElementById("reportWrap").dataset.projectId = p.projectId;
+  document.getElementById("reportForm").classList.remove("open");
+  document.getElementById("reportThanks").style.display = "none";
+  document.getElementById("reportReasonTrigger").textContent = "Select a reason...";
+  document.getElementById("reportDetails").value = "";
+  document.getElementById("reportContact").value = "";
+
   document.getElementById("modalOverlay").classList.add("open");
   document.body.style.overflow = "hidden";
+}
+
+const REASONS = { "ai-generated": "AI-generated content", fraud: "Hackatime Fraud", other: "Other" };
+
+function setupCustomDropdown() {
+  const cdrop = document.getElementById("reportReason");
+  const trigger = document.getElementById("reportReasonTrigger");
+  const menu = document.getElementById("reportReasonMenu");
+  trigger.addEventListener("click", e => { e.stopPropagation(); menu.classList.toggle("open"); cdrop.classList.toggle("open"); });
+  menu.querySelectorAll(".cdrop-opt").forEach(opt => {
+    opt.addEventListener("click", () => {
+      trigger.textContent = opt.textContent;
+      trigger.dataset.value = opt.dataset.value;
+      menu.classList.remove("open");
+      cdrop.classList.remove("open");
+    });
+  });
+  document.addEventListener("click", () => { menu.classList.remove("open"); cdrop.classList.remove("open"); }, { capture: true });
+}
+
+async function submitReport() {
+  const projectId = parseInt(document.getElementById("reportWrap").dataset.projectId);
+  const reason = document.getElementById("reportReasonTrigger").dataset.value;
+  const details = document.getElementById("reportDetails").value.trim();
+  const contact = document.getElementById("reportContact").value.trim();
+  if (!reason) { document.getElementById("reportReasonTrigger").focus(); return; }
+  const btn = document.getElementById("reportSubmit");
+  btn.disabled = true;
+  btn.textContent = "Submitting...";
+  try {
+    await fetch(`${ORIGIN}/api/report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId, reason, details, contact }),
+    });
+    document.getElementById("reportForm").classList.remove("open");
+    document.getElementById("reportThanks").style.display = "block";
+  } catch {
+    alert("Failed to submit report. Try again.");
+  }
+  btn.disabled = false;
+  btn.textContent = "Submit report";
 }
 
 function closeModal() {

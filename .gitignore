@@ -3,3 +3,6 @@ __pycache__/
 
 # project data (very big :O)
 projects.json
+
+# report data (idk why you need this)
+reports.json

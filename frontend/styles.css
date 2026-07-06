@@ -215,6 +215,58 @@ header .subtitle { font-size: 14px; color: rgba(243,232,216,0.7); }
 .modal-links a:hover { background: rgba(0,0,0,0.1); }
 .modal-links .external { background: var(--black); color: var(--cream); }
 .modal-links .external:hover { background: #333; }
+.report-wrap { margin-top: 24px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 12px; }
+.report-toggle {
+  background: none; border: none; font-family: inherit; font-size: 13px;
+  font-weight: 700; color: var(--gray); cursor: pointer; text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.report-toggle:hover { color: var(--red); }
+.report-form { display: none; flex-direction: column; gap: 8px; margin-top: 10px; }
+.report-form.open { display: flex; }
+.report-form textarea, .report-form input {
+  font-family: inherit; font-size: 14px; padding: 8px 10px;
+  border: 2.5px solid var(--black); border-radius: 10px;
+  background: var(--cream); outline: none; width: 100%;
+}
+.report-form textarea:focus, .report-form input:focus { border-color: var(--accent); }
+.report-form textarea { resize: vertical; }
+.report-form input::placeholder, .report-form textarea::placeholder { color: var(--gray); }
+.cdrop { position: relative; width: 100%; }
+.cdrop-trigger {
+  font-family: inherit; font-size: 14px; padding: 8px 32px 8px 10px;
+  border: 2.5px solid var(--black); border-radius: 10px;
+  background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%231a1a1a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center;
+  outline: none; width: 100%; cursor: pointer; text-align: left; color: var(--gray);
+  transition: border-color 0.15s;
+}
+.cdrop.open .cdrop-trigger { border-color: var(--accent); }
+.cdrop-trigger:not([data-value]) { color: var(--gray); }
+.cdrop-trigger[data-value] { color: var(--black); font-weight: 600; }
+.cdrop-menu {
+  display: none; position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--cream); border: 2.5px solid var(--black); border-radius: 10px;
+  z-index: 10; overflow: hidden; box-shadow: 3px 3px 0 0 var(--black);
+}
+.cdrop-menu.open { display: block; }
+.cdrop-opt {
+  display: block; width: 100%; font-family: inherit; font-size: 14px; font-weight: 600;
+  padding: 9px 12px; border: none; background: transparent; cursor: pointer;
+  text-align: left; color: var(--black); transition: background 0.1s;
+}
+.cdrop-opt:hover { background: rgba(0,0,0,0.08); }
+.cdrop-opt:active { background: rgba(0,0,0,0.15); }
+.report-actions { display: flex; gap: 8px; }
+.report-actions button {
+  font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  padding: 7px 16px; border: 2.5px solid var(--black); border-radius: 10px;
+  background: white; transition: background 0.15s;
+}
+.report-actions button:hover { background: rgba(0,0,0,0.06); }
+.report-submit { background: var(--red) !important; color: white; border-color: var(--red) !important; }
+.report-submit:hover { opacity: 0.85 !important; }
+.report-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.report-thanks { font-size: 14px; font-weight: 700; color: var(--green); margin: 0; display: none; }
 @media (max-width: 600px) {
   header { padding: 16px 18px; }
   header h1 { font-size: 22px; }
