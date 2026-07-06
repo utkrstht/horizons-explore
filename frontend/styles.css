@@ -30,7 +30,7 @@ header {
 }
 header h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
 header h1 a { color: var(--cream); text-decoration: none; }
-header h1 img { height: 28px; width: auto; display: block; }
+header h1 img { height: 65px; width: auto; display: block; }
 header .subtitle { font-size: 14px; color: rgba(243,232,216,0.7); }
 .header-right { display: flex; align-items: center; gap: 16px; }
 #stats { font-size: 14px; color: rgba(243,232,216,0.7); }
