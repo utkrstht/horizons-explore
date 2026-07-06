@@ -2,4 +2,4 @@
 __pycache__/
 
 # project data (very big :O)
-project.json
+projects.json
