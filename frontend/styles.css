@@ -59,6 +59,8 @@ header .subtitle { font-size: 14px; color: rgba(243,232,216,0.7); }
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
   color: var(--gray);
   pointer-events: none;
 }
