@@ -10,17 +10,12 @@
   --radius: 20px;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body::before, body::after {
+body::before {
   content: "";
   position: fixed; inset: 0; z-index: -1;
   pointer-events: none;
-}
-body::before {
   background: url("https://cdn.hackclub.com/019f3806-7f6b-75e6-b6af-e01ab2fcf41f/bg%20pattern.svg");
   animation: slide 40s linear infinite;
-}
-body::after {
-  background-image: linear-gradient(rgba(249, 207, 159, 0.8), rgba(249, 207, 159, 0.8)), url("https://utkrishth.in/assets/topotrans.png");
 }
 @keyframes slide {
   0% { background-position: 0 0; }
