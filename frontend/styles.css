@@ -34,7 +34,7 @@ body {
   gap: 12px;
   flex-wrap: wrap;
 }
-.logo { height: 32px; width: auto; display: block; }
+.logo { height: 65px; width: auto; display: block; }
 .sub { font-size: 20px; font-weight: 800; color: var(--black); }
 #stats { font-size: 14px; font-weight: 700; color: var(--gray); margin-left: auto; }
 .controls {
