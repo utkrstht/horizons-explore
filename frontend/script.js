@@ -1,5 +1,5 @@
 const BAD_WORDS = [
-  "fuck", "shit", "ass", "bitch", "damn", "crap", "dick", "bastard",
+  "shit", "ass", "bitch", "crap", "dick", "bastard",
   "piss", "slut", "whore", "cock", "cunt", "douche", "fag", "nigger",
   "nigga", "chink", "spic", "kike", "gook", "tranny", "retard",
   "motherfucker", "twat", "wanker", "porn", "sex",
@@ -25,8 +25,40 @@ const ORIGIN = API.replace(/\/projects\.json.*$/, "");
 let projects = [];
 let filtered = [];
 let activeTypes = new Set();
+let authUser = null;
+let authToken = localStorage.getItem("authToken") || null;
+
+function apiHeaders() {
+  const h = { "Content-Type": "application/json" };
+  if (authToken) h["Authorization"] = `Bearer ${authToken}`;
+  return h;
+}
+
+async function checkAuth() {
+  if (!authToken) { authUser = null; return; }
+  try {
+    const resp = await fetch(`${ORIGIN}/api/auth/me`, { headers: apiHeaders() });
+    const data = await resp.json();
+    authUser = data.user || null;
+    if (!data.user) {
+      authToken = null;
+      localStorage.removeItem("authToken");
+    }
+  } catch {
+    authUser = null;
+  }
+}
 
 async function load() {
+  const hash = window.location.hash.slice(1);
+  const params = new URLSearchParams(hash);
+  const token = params.get("token") || localStorage.getItem("authToken");
+  if (token) {
+    authToken = token;
+    localStorage.setItem("authToken", token);
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+  await checkAuth();
   try {
     const resp = await fetch(API);
     projects = await resp.json();
@@ -161,6 +193,7 @@ function openModal(p) {
           <div class="cdrop-menu" id="reportReasonMenu">
             <button class="cdrop-opt" data-value="ai-generated">AI-generated content</button>
             <button class="cdrop-opt" data-value="fraud">Hackatime Fraud</button>
+            <button class="cdrop-opt" data-value="inappropriate">Inappropriate content</button>
             <button class="cdrop-opt" data-value="other">Other</button>
           </div>
         </div>
@@ -197,25 +230,33 @@ function openModal(p) {
     wrap.innerHTML = `
       <h3 class="comments-heading">Comments</h3>
       <div class="comments-list" id="commentsList"></div>
-      <div class="comments-form">
-        <input class="comment-username" id="commentUsername" placeholder="Your username..." autocomplete="off">
-        <textarea class="comment-text" id="commentText" placeholder="Write a comment..." rows="2"></textarea>
-        <div class="comment-actions">
-          <button class="comment-submit" id="commentSubmit">Post comment</button>
+      <div class="comments-form" id="commentsForm">
+        <div class="comment-auth" id="commentAuth">
+          <button class="hc-signin" id="hcSignIn">Sign in with Hack Club</button>
+        </div>
+        <div class="comment-reply" id="commentReply">
+          <div class="comment-reply-user" id="commentReplyUser"></div>
+          <textarea class="comment-text" id="commentText" placeholder="Write a comment..." rows="2"></textarea>
+          <div class="comment-actions">
+            <button class="comment-submit" id="commentSubmit">Post comment</button>
+          </div>
         </div>
         <p class="comment-error" id="commentError"></p>
       </div>`;
     document.getElementById("reportWrap").after(wrap);
+    document.getElementById("hcSignIn").addEventListener("click", () => {
+      window.location.href = `${ORIGIN}/api/auth/login`;
+    });
     document.getElementById("commentSubmit").addEventListener("click", submitComment);
     document.getElementById("commentText").addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitComment(); }
     });
   }
   document.getElementById("commentsWrap").dataset.projectId = p.projectId;
-  document.getElementById("commentUsername").value = "";
   document.getElementById("commentText").value = "";
   document.getElementById("commentError").textContent = "";
   document.getElementById("commentError").style.display = "none";
+  renderCommentAuth();
   loadComments(p.projectId);
 
   document.getElementById("modalOverlay").classList.add("open");
@@ -264,6 +305,20 @@ async function submitReport() {
   btn.textContent = "Submit report";
 }
 
+function renderCommentAuth() {
+  const auth = document.getElementById("commentAuth");
+  const reply = document.getElementById("commentReply");
+  const userLabel = document.getElementById("commentReplyUser");
+  if (authUser) {
+    auth.style.display = "none";
+    reply.style.display = "block";
+    userLabel.textContent = `Commenting as ${esc(authUser.name)}`;
+  } else {
+    auth.style.display = "block";
+    reply.style.display = "none";
+  }
+}
+
 async function loadComments(projectId) {
   const list = document.getElementById("commentsList");
   try {
@@ -294,13 +349,12 @@ async function loadComments(projectId) {
 async function submitComment() {
   const wrap = document.getElementById("commentsWrap");
   const projectId = parseInt(wrap.dataset.projectId);
-  const username = document.getElementById("commentUsername").value.trim() || "Anonymous";
   const text = document.getElementById("commentText").value.trim();
   const error = document.getElementById("commentError");
 
   if (!text) { error.textContent = "Comment cannot be empty."; error.style.display = "block"; return; }
   if (text.length > 1000) { error.textContent = "Comment is too long (max 1000 chars)."; error.style.display = "block"; return; }
-  if (containsBadWords(text) || containsBadWords(username)) {
+  if (containsBadWords(text)) {
     error.textContent = "Comment contains inappropriate language."; error.style.display = "block"; return;
   }
 
@@ -310,8 +364,8 @@ async function submitComment() {
   try {
     const resp = await fetch(`${ORIGIN}/api/comments`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ projectId, username, text }),
+      headers: apiHeaders(),
+      body: JSON.stringify({ projectId, text }),
     });
     const data = await resp.json();
     if (data.ok) {

@@ -290,37 +290,47 @@ body {
 .report-submit:hover { opacity: 0.85 !important; }
 .report-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 .report-thanks { font-size: 14px; font-weight: 700; color: var(--green); margin: 0; display: none; }
-.comments-wrap { margin-top: 24px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 12px; }
-.comments-heading { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
-.comments-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; max-height: 300px; overflow-y: auto; }
-.comments-empty { font-size: 14px; color: var(--gray); font-style: italic; }
-.comment { padding: 10px 12px; background: rgba(0,0,0,0.03); border-radius: 10px; border: 2px solid rgba(0,0,0,0.08); }
-.comment-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.comments-wrap { margin-top: 28px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 16px; }
+.comments-heading { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+.comments-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; max-height: 350px; overflow-y: auto; }
+.comments-empty { font-size: 14px; color: var(--gray); font-style: italic; padding: 8px 0; }
+.comment { padding: 14px 16px; background: rgba(0,0,0,0.03); border-radius: 12px; border: 2px solid rgba(0,0,0,0.08); }
+.comment-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .comment-user { font-weight: 700; font-size: 14px; }
 .comment-time { font-size: 12px; color: var(--gray); }
 .comment-body { font-size: 14px; line-height: 1.5; }
 .comment-report {
   background: none; border: none; font-family: inherit; font-size: 11px; font-weight: 700;
-  color: var(--gray); cursor: pointer; padding: 0; margin-top: 4px; text-decoration: underline;
+  color: var(--gray); cursor: pointer; padding: 0; margin-top: 6px; text-decoration: underline;
   text-underline-offset: 2px;
 }
 .comment-report:hover { color: var(--red); }
-.comments-form { display: flex; flex-direction: column; gap: 8px; }
-.comment-username, .comment-text {
-  font-family: inherit; font-size: 14px; padding: 8px 10px;
-  border: 2.5px solid var(--black); border-radius: 10px; background: var(--cream); outline: none; width: 100%;
+.comments-form { display: flex; flex-direction: column; gap: 12px; }
+.comment-auth { text-align: center; padding: 20px 0; }
+.comment-reply { display: none; }
+.comment-reply-user { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.hc-signin {
+  font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+  padding: 12px 28px; border: 2.5px solid var(--black); border-radius: 12px;
+  background: var(--black); color: var(--cream); transition: background 0.15s;
+  display: inline-flex; align-items: center; gap: 8px;
 }
-.comment-username:focus, .comment-text:focus { border-color: var(--accent); }
+.hc-signin:hover { background: #333; }
+.comment-text {
+  font-family: inherit; font-size: 14px; padding: 12px 14px;
+  border: 2.5px solid var(--black); border-radius: 12px; background: var(--cream); outline: none; width: 100%;
+}
+.comment-text:focus { border-color: var(--accent); }
 .comment-text { resize: vertical; }
-.comment-actions { display: flex; gap: 8px; }
+.comment-actions { display: flex; gap: 10px; margin-top: 4px; }
 .comment-submit {
-  font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-  padding: 7px 16px; border: 2.5px solid var(--black); border-radius: 10px;
+  font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  padding: 10px 24px; border: 2.5px solid var(--black); border-radius: 12px;
   background: var(--black); color: var(--cream); transition: background 0.15s;
 }
 .comment-submit:hover { background: #333; }
 .comment-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-.comment-error { font-size: 13px; font-weight: 700; color: var(--red); margin: 0; display: none; }
+.comment-error { font-size: 13px; font-weight: 700; color: var(--red); margin: 0; display: none; padding: 4px 0; }
 @media (max-width: 600px) {
   .top { padding: 20px 18px 12px; }
   .logo { height: 50px; }

@@ -1,6 +1,10 @@
 # cache
 __pycache__/
 
+# secrets :o
+.env
+tokens.json
+
 # project data (very big :O)
 projects.json
 

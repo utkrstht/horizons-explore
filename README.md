@@ -17,6 +17,15 @@ i wan see project
 - report project
 - search project
 - filter project
+- comment on project
+- report comment
+- hca authentication
+- comment filtering so no bad bad
+
+
+## hca safety
+we take your name, email, slack id, and openid and i think a few others lol
+it's safe i think so don't worry 
 
 ## ai usage
 very.
