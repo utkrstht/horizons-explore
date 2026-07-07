@@ -7,15 +7,34 @@ import re
 import secrets
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
+import threading
 from dotenv import load_dotenv
 
 load_dotenv()
 
 app = Flask(__name__)
 
+_file_lock = threading.Lock()
+
 BASE = Path(__file__).parent
 
 _oauth_states = set()
+
+def _update_json(path, fn):
+    """Atomically read JSON, apply fn(data), and write back."""
+    with _file_lock:
+        raw = path.read_bytes()
+        data = json.loads(raw) if raw.strip() else ({} if path.name == "tokens.json" else [])
+        result = fn(data)
+        path.write_text(json.dumps(result, indent=2), "utf-8")
+        return result
+
+def _read_json(path):
+    """Thread-safe JSON read."""
+    with _file_lock:
+        raw = path.read_bytes()
+        return json.loads(raw) if raw.strip() else ({} if path.name == "tokens.json" else [])
+
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:5500/frontend")
 HCA_CLIENT_ID = os.environ.get("HCA_CLIENT_ID", "")
 HCA_CLIENT_SECRET = os.environ.get("HCA_CLIENT_SECRET", "")
@@ -56,8 +75,7 @@ def get_user():
         return None
     token = auth[7:]
     try:
-        raw = TOKENS_FILE.read_bytes()
-        tokens = json.loads(raw) if raw.strip() else {}
+        tokens = _read_json(TOKENS_FILE)
     except (json.JSONDecodeError, OSError):
         tokens = {}
     return tokens.get(token)
@@ -87,15 +105,13 @@ def report():
     body = request.get_json(silent=True)
     if not body or not body.get("projectId") or not body.get("reason"):
         return jsonify({"ok": False, "error": "projectId and reason are required"}), 400
-    reports = json.loads(REPORTS_FILE.read_bytes())
-    reports.append({
+    _update_json(REPORTS_FILE, lambda r: r + [{
         "projectId": body["projectId"],
         "reason": body["reason"],
         "details": body.get("details", ""),
         "contact": body.get("contact", ""),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    REPORTS_FILE.write_text(json.dumps(reports, indent=2), "utf-8")
+    }])
     return jsonify({"ok": True})
 
 @app.route("/api/auth/login")
@@ -175,9 +191,7 @@ def auth_callback():
             "email": user_data.get("email", ""),
         }
         session_token = secrets.token_urlsafe(32)
-        tokens = json.loads(TOKENS_FILE.read_bytes())
-        tokens[session_token] = user_info
-        TOKENS_FILE.write_text(json.dumps(tokens, indent=2), "utf-8")
+        _update_json(TOKENS_FILE, lambda t: {**t, session_token: user_info})
     except Exception as e:
         return f"Auth failed: {e}", 400
     return redirect(f"{FRONTEND_ORIGIN}#token={session_token}")
@@ -192,14 +206,12 @@ def auth_logout():
     auth = request.headers.get("Authorization", "")
     if auth.startswith("Bearer "):
         token = auth[7:]
-        tokens = json.loads(TOKENS_FILE.read_bytes())
-        tokens.pop(token, None)
-        TOKENS_FILE.write_text(json.dumps(tokens, indent=2), "utf-8")
+        _update_json(TOKENS_FILE, lambda t: {k: v for k, v in t.items() if k != token})
     return jsonify({"ok": True})
 
 @app.route("/api/comments/<int:project_id>")
 def get_comments(project_id):
-    comments = json.loads(COMMENTS_FILE.read_bytes())
+    comments = _read_json(COMMENTS_FILE)
     project_comments = [c for c in comments if c["projectId"] == project_id]
     return jsonify(project_comments)
 
@@ -218,16 +230,14 @@ def add_comment():
         return jsonify({"ok": False, "error": "Comment cannot be empty"}), 400
     if contains_bad_words(text) or contains_bad_words(user.get("name", "")):
         return jsonify({"ok": False, "error": "Comment contains inappropriate language"}), 400
-    comments = json.loads(COMMENTS_FILE.read_bytes())
-    comments.append({
-        "id": len(comments) + 1,
+    _update_json(COMMENTS_FILE, lambda c: c + [{
+        "id": len(c) + 1,
         "projectId": body["projectId"],
         "username": user["name"],
         "slack_id": user["slack_id"],
         "text": sanitize(text),
         "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    COMMENTS_FILE.write_text(json.dumps(comments, indent=2), "utf-8")
+    }])
     return jsonify({"ok": True})
 
 @app.route("/api/comment-report", methods=["POST", "OPTIONS"])
@@ -237,13 +247,11 @@ def report_comment():
     body = request.get_json(silent=True)
     if not body or not body.get("commentId") or not body.get("projectId"):
         return jsonify({"ok": False, "error": "commentId and projectId are required"}), 400
-    reports = json.loads(COMMENT_REPORTS_FILE.read_bytes())
-    reports.append({
+    _update_json(COMMENT_REPORTS_FILE, lambda r: r + [{
         "commentId": body["commentId"],
         "projectId": body["projectId"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-    })
-    COMMENT_REPORTS_FILE.write_text(json.dumps(reports, indent=2), "utf-8")
+    }])
     return jsonify({"ok": True})
 
 app.run(host="0.0.0.0", port=6767)
