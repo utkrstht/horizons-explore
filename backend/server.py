@@ -14,6 +14,8 @@ load_dotenv()
 app = Flask(__name__)
 
 BASE = Path(__file__).parent
+
+_oauth_states = set()
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:5500/frontend")
 HCA_CLIENT_ID = os.environ.get("HCA_CLIENT_ID", "")
 HCA_CLIENT_SECRET = os.environ.get("HCA_CLIENT_SECRET", "")
@@ -100,19 +102,26 @@ def report():
 def auth_login():
     if not HCA_CLIENT_ID:
         return jsonify({"ok": False, "error": "HCA not configured"}), 503
+    state = secrets.token_urlsafe(32)
+    _oauth_states.add(state)
     params = {
         "client_id": HCA_CLIENT_ID,
         "redirect_uri": HCA_REDIRECT_URI,
         "response_type": "code",
         "scope": "openid profile email slack_id name",
+        "state": state,
     }
     return redirect(f"https://auth.hackclub.com/oauth/authorize?{urlencode(params)}")
 
 @app.route("/api/auth/callback")
 def auth_callback():
     code = request.args.get("code")
+    state = request.args.get("state")
     if not code:
         return "Missing code parameter", 400
+    if not state or state not in _oauth_states:
+        return "Invalid state parameter", 400
+    _oauth_states.discard(state)
     token_data = {
         "client_id": HCA_CLIENT_ID,
         "client_secret": HCA_CLIENT_SECRET,
