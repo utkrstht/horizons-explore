@@ -6,6 +6,7 @@ horizons repo [here](https://github.com/hackclub/horizons)
 scrape scrape scrape  
 woa pretty ui
 
+note that this scrapes all projects, including unapproved and unshipped.
 ## why
 fym why  
 i wan see project  
