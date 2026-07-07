@@ -17,7 +17,7 @@ if not COMMENTS_FILE.exists():
     COMMENTS_FILE.write_text("[]", "utf-8")
 
 BAD_WORDS = [
-    "fuck", "shit", "ass", "bitch", "damn", "crap", "dick", "bastard",
+    "shit", "ass", "bitch", "crap", "dick", "bastard",
     "piss", "slut", "whore", "cock", "cunt", "douche", "fag", "nigger",
     "nigga", "chink", "spic", "kike", "gook", "tranny", "retard",
     "motherfucker", "twat", "wanker", "porn", "sex",
