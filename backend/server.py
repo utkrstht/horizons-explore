@@ -121,13 +121,19 @@ def report():
     body = request.get_json(silent=True)
     if not body or not body.get("projectId") or not body.get("reason"):
         return jsonify({"ok": False, "error": "projectId and reason are required"}), 400
+    details = (body.get("details") or "").strip()
+    contact = (body.get("contact") or "").strip()
+    if len(details) > 2000:
+        return jsonify({"ok": False, "error": "Details too long (max 2000 chars)"}), 400
+    if len(contact) > 200:
+        return jsonify({"ok": False, "error": "Contact too long (max 200 chars)"}), 400
     if not _rl(2, 10) or not _rl(10, 60):
         return jsonify({"ok": False, "error": "Too many reports. Slow down."}), 429
     _update_json(REPORTS_FILE, lambda r: r + [{
         "projectId": body["projectId"],
         "reason": body["reason"],
-        "details": body.get("details", ""),
-        "contact": body.get("contact", ""),
+        "details": details,
+        "contact": contact,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }])
     return jsonify({"ok": True})
@@ -254,6 +260,8 @@ def add_comment():
     text = (body.get("text") or "").strip()
     if not text:
         return jsonify({"ok": False, "error": "Comment cannot be empty"}), 400
+    if len(text) > 1000:
+        return jsonify({"ok": False, "error": "Comment too long (max 1000 chars)"}), 400
     if contains_bad_words(text) or contains_bad_words(user.get("name", "")):
         return jsonify({"ok": False, "error": "Comment contains inappropriate language"}), 400
     _update_json(COMMENTS_FILE, lambda c: c + [{
