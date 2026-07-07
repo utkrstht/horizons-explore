@@ -161,7 +161,6 @@ function openModal(p) {
           <div class="cdrop-menu" id="reportReasonMenu">
             <button class="cdrop-opt" data-value="ai-generated">AI-generated content</button>
             <button class="cdrop-opt" data-value="fraud">Hackatime Fraud</button>
-            <button class="cdrop-opt" data-value="inappropriate">Inappropriate content</button>
             <button class="cdrop-opt" data-value="other">Other</button>
           </div>
         </div>
