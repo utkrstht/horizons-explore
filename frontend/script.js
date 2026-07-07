@@ -1,3 +1,15 @@
+const BAD_WORDS = [
+  "fuck", "shit", "ass", "bitch", "damn", "crap", "dick", "bastard",
+  "piss", "slut", "whore", "cock", "cunt", "douche", "fag", "nigger",
+  "nigga", "chink", "spic", "kike", "gook", "tranny", "retard",
+  "motherfucker", "twat", "wanker", "porn", "sex",
+];
+
+function containsBadWords(text) {
+  const lower = text.toLowerCase();
+  return BAD_WORDS.some(w => lower.includes(w));
+}
+
 const TYPE_LABELS = {
   web_playable: "Web",
   windows_playable: "Windows",
@@ -178,6 +190,35 @@ function openModal(p) {
   document.getElementById("reportDetails").value = "";
   document.getElementById("reportContact").value = "";
 
+  const existingComments = document.getElementById("commentsWrap");
+  if (!existingComments) {
+    const wrap = document.createElement("div");
+    wrap.id = "commentsWrap";
+    wrap.className = "comments-wrap";
+    wrap.innerHTML = `
+      <h3 class="comments-heading">Comments</h3>
+      <div class="comments-list" id="commentsList"></div>
+      <div class="comments-form">
+        <input class="comment-username" id="commentUsername" placeholder="Your username..." autocomplete="off">
+        <textarea class="comment-text" id="commentText" placeholder="Write a comment..." rows="2"></textarea>
+        <div class="comment-actions">
+          <button class="comment-submit" id="commentSubmit">Post comment</button>
+        </div>
+        <p class="comment-error" id="commentError"></p>
+      </div>`;
+    document.getElementById("reportWrap").after(wrap);
+    document.getElementById("commentSubmit").addEventListener("click", submitComment);
+    document.getElementById("commentText").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitComment(); }
+    });
+  }
+  document.getElementById("commentsWrap").dataset.projectId = p.projectId;
+  document.getElementById("commentUsername").value = "";
+  document.getElementById("commentText").value = "";
+  document.getElementById("commentError").textContent = "";
+  document.getElementById("commentError").style.display = "none";
+  loadComments(p.projectId);
+
   document.getElementById("modalOverlay").classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -222,6 +263,68 @@ async function submitReport() {
   }
   btn.disabled = false;
   btn.textContent = "Submit report";
+}
+
+async function loadComments(projectId) {
+  const list = document.getElementById("commentsList");
+  try {
+    const resp = await fetch(`${ORIGIN}/api/comments/${projectId}`);
+    const comments = await resp.json();
+    if (comments.length === 0) {
+      list.innerHTML = `<p class="comments-empty">No comments yet.</p>`;
+    } else {
+      list.innerHTML = comments.map(c => `
+        <div class="comment">
+          <div class="comment-meta">
+            <span class="comment-user">${esc(c.username)}</span>
+            <span class="comment-time">${new Date(c.timestamp).toLocaleString()}</span>
+          </div>
+          <div class="comment-body">${esc(c.text)}</div>
+        </div>
+      `).join("");
+    }
+  } catch {
+    list.innerHTML = `<p class="comments-empty">Failed to load comments.</p>`;
+  }
+}
+
+async function submitComment() {
+  const wrap = document.getElementById("commentsWrap");
+  const projectId = parseInt(wrap.dataset.projectId);
+  const username = document.getElementById("commentUsername").value.trim() || "Anonymous";
+  const text = document.getElementById("commentText").value.trim();
+  const error = document.getElementById("commentError");
+
+  if (!text) { error.textContent = "Comment cannot be empty."; error.style.display = "block"; return; }
+  if (text.length > 1000) { error.textContent = "Comment is too long (max 1000 chars)."; error.style.display = "block"; return; }
+  if (containsBadWords(text) || containsBadWords(username)) {
+    error.textContent = "Comment contains inappropriate language."; error.style.display = "block"; return;
+  }
+
+  const btn = document.getElementById("commentSubmit");
+  btn.disabled = true;
+  btn.textContent = "Posting...";
+  try {
+    const resp = await fetch(`${ORIGIN}/api/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ projectId, username, text }),
+    });
+    const data = await resp.json();
+    if (data.ok) {
+      document.getElementById("commentText").value = "";
+      error.style.display = "none";
+      await loadComments(projectId);
+    } else {
+      error.textContent = data.error || "Failed to post comment.";
+      error.style.display = "block";
+    }
+  } catch {
+    error.textContent = "Failed to post comment. Try again.";
+    error.style.display = "block";
+  }
+  btn.disabled = false;
+  btn.textContent = "Post comment";
 }
 
 function closeModal() {

@@ -6,3 +6,6 @@ projects.json
 
 # report data (idk why you need this)
 reports.json
+
+# comment data (meh)
+comments.json
