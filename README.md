@@ -13,7 +13,7 @@ i wan see project
 
 ## ai usage
 very.
-frontend theme
+frontend first and second revision
 scraper first revision
 
 ## epic outro
