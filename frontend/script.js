@@ -47,6 +47,7 @@ function renderFilters() {
     const btn = document.createElement("button");
     btn.textContent = TYPE_LABELS[t] || t.replace(/_/g, " ");
     btn.dataset.type = t;
+
     btn.addEventListener("click", () => {
       allBtn.classList.remove("active");
       btn.classList.toggle("active");

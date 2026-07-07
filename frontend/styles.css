@@ -85,6 +85,7 @@ body {
   height: 18px;
   color: var(--gray);
   pointer-events: none;
+  z-index: 1;
 }
 .type-filters { display: flex; flex-wrap: wrap; gap: 6px; position: relative; z-index: 2; }
 .type-filters button {
