@@ -1,9 +1,10 @@
 import asyncio
 import json
 import time
-import os
 from pathlib import Path
 import aiohttp
+import schedule
+import threading
 
 BASE_URL = "https://horizons.hackclub.com/api/projects"
 OUTPUT_FILE = Path("data/projects.json")
@@ -25,7 +26,7 @@ async def fetch_project(session, sem, pid, results):
             pass  # skip timeouts / errors silently
 
 async def main():
-    print(f"Scanning IDs 1–{MAX_ID} ({CONCURRENT} concurrent)...")
+    print(f"Scanning IDs 1-{MAX_ID} ({CONCURRENT} concurrent)...")
     start = time.time()
     results = []
     sem = asyncio.Semaphore(CONCURRENT)
@@ -51,5 +52,23 @@ async def main():
     OUTPUT_FILE.write_text(json.dumps(results, indent=2), "utf-8")
     print(f"Saved to {OUTPUT_FILE}")
 
-if __name__ == "__main__":
+def async_main_wrapper():
     asyncio.run(main())
+
+def scheduler_loop():
+    print("scheduler start")
+
+    # we use wrapper since scheduler doesn't handle async functions itself
+    schedule.every().day.at("23:59").do(async_main_wrapper)
+
+    while True:
+        schedule.run_pending()
+
+        # optimization :3        
+        idle_seconds = schedule.idle_seconds()
+        print("sleeping for ", idle_seconds)
+        time.sleep(idle_seconds)
+
+if __name__ == "__main__":
+    # scrape every day :p
+    threading.Thread(target=scheduler_loop, daemon=True).start()
