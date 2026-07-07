@@ -280,8 +280,12 @@ async function loadComments(projectId) {
             <span class="comment-time">${new Date(c.timestamp).toLocaleString()}</span>
           </div>
           <div class="comment-body">${esc(c.text)}</div>
+          <button class="comment-report" data-comment-id="${c.id}" data-project-id="${c.projectId}">Report</button>
         </div>
       `).join("");
+      list.querySelectorAll(".comment-report").forEach(btn => {
+        btn.addEventListener("click", () => reportComment(btn));
+      });
     }
   } catch {
     list.innerHTML = `<p class="comments-empty">Failed to load comments.</p>`;
@@ -325,6 +329,26 @@ async function submitComment() {
   }
   btn.disabled = false;
   btn.textContent = "Post comment";
+}
+
+async function reportComment(btn) {
+  const commentId = parseInt(btn.dataset.commentId);
+  const projectId = parseInt(btn.dataset.projectId);
+  btn.disabled = true;
+  btn.textContent = "Reporting...";
+  try {
+    await fetch(`${ORIGIN}/api/comment-report`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ commentId, projectId }),
+    });
+    btn.textContent = "Reported";
+    btn.style.opacity = "0.4";
+    btn.style.pointerEvents = "none";
+  } catch {
+    btn.textContent = "Failed";
+    btn.disabled = false;
+  }
 }
 
 function closeModal() {

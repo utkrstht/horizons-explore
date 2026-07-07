@@ -9,11 +9,16 @@ app = Flask(__name__)
 BASE = Path(__file__).parent
 REPORTS_FILE = BASE / "data" / "reports.json"
 COMMENTS_FILE = BASE / "data" / "comments.json"
+COMMENT_REPORTS_FILE = BASE / "data" / "comment-reports.json"
 
 if not REPORTS_FILE.exists():
     REPORTS_FILE.write_text("[]", "utf-8")
 
 if not COMMENTS_FILE.exists():
+    COMMENTS_FILE.write_text("[]", "utf-8")
+
+if not COMMENT_REPORTS_FILE.exists():
+    COMMENT_REPORTS_FILE.write_text("[]", "utf-8")
     COMMENTS_FILE.write_text("[]", "utf-8")
 
 BAD_WORDS = [
@@ -105,6 +110,22 @@ def add_comment():
         "timestamp": datetime.now(timezone.utc).isoformat(),
     })
     COMMENTS_FILE.write_text(json.dumps(comments, indent=2), "utf-8")
+    return jsonify({"ok": True})
+
+@app.route("/api/comment-report", methods=["POST", "OPTIONS"])
+def report_comment():
+    if request.method == "OPTIONS":
+        return app.make_default_options_response()
+    body = request.get_json(silent=True)
+    if not body or not body.get("commentId") or not body.get("projectId"):
+        return jsonify({"ok": False, "error": "commentId and projectId are required"}), 400
+    reports = json.loads(COMMENT_REPORTS_FILE.read_bytes())
+    reports.append({
+        "commentId": body["commentId"],
+        "projectId": body["projectId"],
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    })
+    COMMENT_REPORTS_FILE.write_text(json.dumps(reports, indent=2), "utf-8")
     return jsonify({"ok": True})
 
 app.run(host="0.0.0.0", port=6767)
