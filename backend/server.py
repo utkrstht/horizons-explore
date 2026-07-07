@@ -5,6 +5,8 @@ from flask import Flask, request, jsonify, send_file, redirect
 import json
 import re
 import secrets
+import time
+from collections import defaultdict
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 import threading
@@ -34,6 +36,20 @@ def _read_json(path):
     with _file_lock:
         raw = path.read_bytes()
         return json.loads(raw) if raw.strip() else ({} if path.name == "tokens.json" else [])
+
+_ratelimits = defaultdict(list)
+
+def _check_limit(key, max_req, window):
+    now = time.time()
+    cutoff = now - window
+    _ratelimits[key] = [t for t in _ratelimits[key] if t > cutoff]
+    if len(_ratelimits[key]) >= max_req:
+        return False
+    _ratelimits[key].append(now)
+    return True
+
+def _rl(limit, window=60):
+    return _check_limit(request.remote_addr + "|" + request.path, limit, window)
 
 FRONTEND_ORIGIN = os.environ.get("FRONTEND_ORIGIN", "http://localhost:5500/frontend")
 HCA_CLIENT_ID = os.environ.get("HCA_CLIENT_ID", "")
@@ -105,6 +121,8 @@ def report():
     body = request.get_json(silent=True)
     if not body or not body.get("projectId") or not body.get("reason"):
         return jsonify({"ok": False, "error": "projectId and reason are required"}), 400
+    if not _rl(2, 10) or not _rl(10, 60):
+        return jsonify({"ok": False, "error": "Too many reports. Slow down."}), 429
     _update_json(REPORTS_FILE, lambda r: r + [{
         "projectId": body["projectId"],
         "reason": body["reason"],
@@ -118,6 +136,8 @@ def report():
 def auth_login():
     if not HCA_CLIENT_ID:
         return jsonify({"ok": False, "error": "HCA not configured"}), 503
+    if not _rl(3, 10) or not _rl(20, 60):
+        return jsonify({"ok": False, "error": "Too many login attempts. Slow down."}), 429
     state = secrets.token_urlsafe(32)
     _oauth_states.add(state)
     params = {
@@ -137,6 +157,8 @@ def auth_callback():
         return "Missing code parameter", 400
     if not state or state not in _oauth_states:
         return "Invalid state parameter", 400
+    if not _rl(3, 10) or not _rl(20, 60):
+        return "Too many auth attempts. Slow down.", 429
     _oauth_states.discard(state)
     token_data = {
         "client_id": HCA_CLIENT_ID,
@@ -198,6 +220,8 @@ def auth_callback():
 
 @app.route("/api/auth/me")
 def auth_me():
+    if not _rl(10, 10) or not _rl(60, 60):
+        return jsonify({"ok": False, "error": "Too many requests."}), 429
     user = get_user()
     return jsonify({"user": user or None})
 
@@ -225,6 +249,8 @@ def add_comment():
     body = request.get_json(silent=True)
     if not body or not body.get("projectId"):
         return jsonify({"ok": False, "error": "projectId is required"}), 400
+    if not _rl(3, 10) or not _rl(15, 60):
+        return jsonify({"ok": False, "error": "Too many comments. Slow down."}), 429
     text = (body.get("text") or "").strip()
     if not text:
         return jsonify({"ok": False, "error": "Comment cannot be empty"}), 400
@@ -247,6 +273,8 @@ def report_comment():
     body = request.get_json(silent=True)
     if not body or not body.get("commentId") or not body.get("projectId"):
         return jsonify({"ok": False, "error": "commentId and projectId are required"}), 400
+    if not _rl(2, 10) or not _rl(10, 60):
+        return jsonify({"ok": False, "error": "Too many reports. Slow down."}), 429
     _update_json(COMMENT_REPORTS_FILE, lambda r: r + [{
         "commentId": body["commentId"],
         "projectId": body["projectId"],
