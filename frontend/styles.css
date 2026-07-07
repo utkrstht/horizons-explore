@@ -102,7 +102,7 @@ body {
 }
 .type-filters button:hover { background: rgba(255,255,255,0.7); }
 .type-filters button.active { background: var(--black); color: var(--cream); }
-.grid-wrap { padding: 28px 32px 80px; max-width: 1400px; margin: 0 auto; }
+.grid-wrap { padding: 28px 32px 40px; max-width: 1400px; margin: 0 auto; }
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -115,6 +115,28 @@ body {
   font-size: 20px;
   color: var(--gray);
 }
+#pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0 60px;
+  font-size: 15px;
+  font-weight: 700;
+}
+#pagination button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border: 2.5px solid var(--black);
+  border-radius: 10px;
+  background: var(--cream);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+#pagination button:hover:not(:disabled) { background: rgba(0,0,0,0.08); }
+#pagination button:disabled { opacity: 0.35; cursor: default; }
 .card {
   background: var(--card-bg);
   border: 4px solid var(--black);

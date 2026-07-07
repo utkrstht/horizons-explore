@@ -27,6 +27,8 @@ let filtered = [];
 let activeTypes = new Set();
 let authUser = null;
 let authToken = localStorage.getItem("authToken") || null;
+const PAGE_SIZE = 36;
+let currentPage = 1;
 
 function apiHeaders() {
   const h = { "Content-Type": "application/json" };
@@ -119,6 +121,7 @@ function applyFilters() {
     return true;
   });
 
+  currentPage = 1;
   renderGrid();
   document.getElementById("stats").textContent = `${filtered.length} / ${projects.length} projects`;
 }
@@ -127,9 +130,14 @@ function renderGrid() {
   const grid = document.getElementById("grid");
   if (filtered.length === 0) {
     grid.innerHTML = `<div class="grid-empty">No projects match your filters.</div>`;
+    document.getElementById("pagination") && (document.getElementById("pagination").innerHTML = "");
     return;
   }
-  grid.innerHTML = filtered.map(p => `
+  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const page = filtered.slice(start, start + PAGE_SIZE);
+  grid.innerHTML = page.map(p => `
     <div class="card" data-id="${p.projectId}">
       <img class="card-img" src="${esc(p.screenshotUrl || "")}" alt="${esc(p.projectTitle)}" loading="lazy"
            onerror="this.style.display='none'">
@@ -150,6 +158,27 @@ function renderGrid() {
       const id = parseInt(el.dataset.id);
       const p = projects.find(x => x.projectId === id);
       if (p) openModal(p);
+    });
+  });
+
+  renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+  const existing = document.getElementById("pagination");
+  const wrap = existing || document.createElement("div");
+  if (!existing) { wrap.id = "pagination"; document.getElementById("grid-wrap").appendChild(wrap); }
+  if (totalPages <= 1) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `
+    <button ${currentPage <= 1 ? "disabled" : ""} data-page="${currentPage - 1}">&larr; Prev</button>
+    <span>Page ${currentPage} of ${totalPages}</span>
+    <button ${currentPage >= totalPages ? "disabled" : ""} data-page="${currentPage + 1}">Next &rarr;</button>
+  `;
+  wrap.querySelectorAll("button:not([disabled])").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentPage = parseInt(btn.dataset.page);
+      renderGrid();
+      document.getElementById("stats").textContent = `${filtered.length} / ${projects.length} projects`;
     });
   });
 }
