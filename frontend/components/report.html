@@ -1,0 +1,20 @@
+<div class="report-wrap" id="reportWrap">
+  <button class="report-toggle" id="reportToggle">Report this project</button>
+  <div class="report-form" id="reportForm">
+    <div class="cdrop" id="reportReason">
+      <button class="cdrop-trigger" id="reportReasonTrigger">Select a reason...</button>
+      <div class="cdrop-menu" id="reportReasonMenu">
+        <button class="cdrop-opt" data-value="ai-generated">AI-generated content</button>
+        <button class="cdrop-opt" data-value="fraud">Hackatime Fraud</button>
+        <button class="cdrop-opt" data-value="other">Other</button>
+      </div>
+    </div>
+    <textarea id="reportDetails" placeholder="Optional details..." rows="2"></textarea>
+    <input id="reportContact" placeholder="Slack User ID (get from #what-is-my-slack-id)" autocomplete="off">
+    <div class="report-actions">
+      <button class="report-cancel" id="reportCancel">Cancel</button>
+      <button class="report-submit" id="reportSubmit">Submit report</button>
+    </div>
+    <p class="report-thanks" id="reportThanks">Report submitted. Thanks.</p>
+  </div>
+</div>

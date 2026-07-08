@@ -22,6 +22,20 @@ const TYPE_LABELS = {
 
 const API = document.currentScript.dataset.api || "http://127.0.0.1:6767/projects.json";
 const ORIGIN = API.replace(/\/projects\.json.*$/, "");
+
+const componentCache = {};
+async function loadComponent(name) {
+  if (componentCache[name]) return componentCache[name];
+  try {
+    const resp = await fetch(`components/${name}.html`);
+    const html = await resp.text();
+    componentCache[name] = html;
+    return html;
+  } catch {
+    return "";
+  }
+}
+
 let projects = [];
 let filtered = [];
 let activeTypes = new Set();
@@ -29,6 +43,7 @@ let authUser = null;
 let authToken = localStorage.getItem("authToken") || null;
 const PAGE_SIZE = 36;
 let currentPage = 1;
+let cardTemplate = "";
 
 function apiHeaders() {
   const h = { "Content-Type": "application/json" };
@@ -61,6 +76,23 @@ async function load() {
     window.history.replaceState({}, "", window.location.pathname);
   }
   await checkAuth();
+
+  const [modalHtml, cardHtml, reportHtml, commentsHtml] = await Promise.all([
+    loadComponent("project-modal"),
+    loadComponent("card"),
+    loadComponent("report"),
+    loadComponent("comments"),
+  ]);
+  document.getElementById("modalContainer").innerHTML = modalHtml;
+  cardTemplate = cardHtml;
+  componentCache.report = reportHtml;
+  componentCache.comments = commentsHtml;
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalOverlay").addEventListener("click", e => {
+    if (e.target === document.getElementById("modalOverlay")) closeModal();
+  });
+
   try {
     const resp = await fetch(API);
     projects = await resp.json();
@@ -137,21 +169,15 @@ function renderGrid() {
   if (currentPage > totalPages) currentPage = totalPages;
   const start = (currentPage - 1) * PAGE_SIZE;
   const page = filtered.slice(start, start + PAGE_SIZE);
-  grid.innerHTML = page.map(p => `
-    <div class="card" data-id="${p.projectId}">
-      <img class="card-img" src="${esc(p.screenshotUrl || "")}" alt="${esc(p.projectTitle)}" loading="lazy"
-           onerror="this.style.display='none'">
-      <div class="card-body">
-        <div class="card-title">${esc(p.projectTitle)}</div>
-        <div class="card-author">by ${esc(p.user?.displayName || "Anonymous")}</div>
-        <div class="card-desc">${esc(p.description || "")}</div>
-        <div class="card-footer">
-          <span class="type-badge">${esc(TYPE_LABELS[p.projectType] || p.projectType || "")}</span>
-          <a class="card-link" href="https://horizons.hackclub.com/projects/${p.projectId}" target="_blank">View &rarr;</a>
-        </div>
-      </div>
-    </div>
-  `).join("");
+  grid.innerHTML = page.map(p => cardTemplate
+    .replaceAll("{{projectId}}", p.projectId)
+    .replaceAll("{{screenshotUrl}}", esc(p.screenshotUrl || ""))
+    .replaceAll("{{projectTitle}}", esc(p.projectTitle))
+    .replaceAll("{{author}}", esc(p.user?.displayName || "Anonymous"))
+    .replaceAll("{{description}}", esc(p.description || ""))
+    .replaceAll("{{type}}", esc(TYPE_LABELS[p.projectType] || p.projectType || ""))
+    .replaceAll("{{projectUrl}}", `https://horizons.hackclub.com/projects/${p.projectId}`)
+  ).join("");
 
   grid.querySelectorAll(".card").forEach(el => {
     el.addEventListener("click", () => {
@@ -212,30 +238,7 @@ function openModal(p) {
 
   const existingReport = document.getElementById("reportWrap");
   if (!existingReport) {
-    const wrap = document.createElement("div");
-    wrap.id = "reportWrap";
-    wrap.className = "report-wrap";
-    wrap.innerHTML = `
-      <button class="report-toggle" id="reportToggle">Report this project</button>
-      <div class="report-form" id="reportForm">
-        <div class="cdrop" id="reportReason">
-          <button class="cdrop-trigger" id="reportReasonTrigger">Select a reason...</button>
-          <div class="cdrop-menu" id="reportReasonMenu">
-            <button class="cdrop-opt" data-value="ai-generated">AI-generated content</button>
-            <button class="cdrop-opt" data-value="fraud">Hackatime Fraud</button>
-            <button class="cdrop-opt" data-value="inappropriate">Inappropriate content</button>
-            <button class="cdrop-opt" data-value="other">Other</button>
-          </div>
-        </div>
-        <textarea id="reportDetails" placeholder="Optional details..." rows="2"></textarea>
-        <input id="reportContact" placeholder="Slack User ID (get from #what-is-my-slack-id)" autocomplete="off">
-        <div class="report-actions">
-          <button class="report-cancel" id="reportCancel">Cancel</button>
-          <button class="report-submit" id="reportSubmit">Submit report</button>
-        </div>
-        <p class="report-thanks" id="reportThanks">Report submitted. Thanks.</p>
-      </div>`;
-    document.getElementById("modalLinks").after(wrap);
+    document.getElementById("modalLinks").insertAdjacentHTML("afterend", componentCache.report);
     document.getElementById("reportToggle").addEventListener("click", () => {
       document.getElementById("reportForm").classList.toggle("open");
     });
@@ -254,26 +257,7 @@ function openModal(p) {
 
   const existingComments = document.getElementById("commentsWrap");
   if (!existingComments) {
-    const wrap = document.createElement("div");
-    wrap.id = "commentsWrap";
-    wrap.className = "comments-wrap";
-    wrap.innerHTML = `
-      <h3 class="comments-heading">Comments</h3>
-      <div class="comments-list" id="commentsList"></div>
-      <div class="comments-form" id="commentsForm">
-        <div class="comment-auth" id="commentAuth">
-          <button class="hc-signin" id="hcSignIn">Sign in with Hack Club</button>
-        </div>
-        <div class="comment-reply" id="commentReply">
-          <div class="comment-reply-user" id="commentReplyUser"></div>
-          <textarea class="comment-text" id="commentText" placeholder="Write a comment..." rows="2"></textarea>
-          <div class="comment-actions">
-            <button class="comment-submit" id="commentSubmit">Post comment</button>
-          </div>
-        </div>
-        <p class="comment-error" id="commentError"></p>
-      </div>`;
-    document.getElementById("reportWrap").after(wrap);
+    document.getElementById("reportWrap").insertAdjacentHTML("afterend", componentCache.comments);
     document.getElementById("hcSignIn").addEventListener("click", () => {
       window.location.href = `${ORIGIN}/api/auth/login`;
     });
@@ -440,10 +424,6 @@ function closeModal() {
 }
 
 document.getElementById("search").addEventListener("input", applyFilters);
-document.getElementById("modalClose").addEventListener("click", closeModal);
-document.getElementById("modalOverlay").addEventListener("click", e => {
-  if (e.target === document.getElementById("modalOverlay")) closeModal();
-});
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeModal();
 });
