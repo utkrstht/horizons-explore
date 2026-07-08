@@ -5,7 +5,8 @@
   --accent: #ffa936;
   --purple: #7D7DE9;
   --pink: #F86D95;
-  --red: #e05632;
+  --red: #ec3750;
+  --orange: #ff8c37;
   --green: #33a06f;
   --gray: #6b7280;
   --border: 4px;
@@ -333,10 +334,11 @@ body {
 .comment-reply-user { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .hc-signin {
   font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
-  padding: 12px 28px; border: 2.5px solid var(--black); border-radius: 12px;
-  background: var(--black); color: var(--cream); transition: background 0.15s;
+  padding: 12px 28px; border: 2.5px solid var(--red); border-radius: 12px;
+  background: var(--red); color: var(--cream); transition: background 0.15s;
   display: inline-flex; align-items: center; gap: 8px;
 }
+.hc-signin-icon { height: 32px; width: auto; display: block; position: relative; z-index: 1; }
 .hc-signin:hover { background: #333; }
 .comment-text {
   font-family: inherit; font-size: 14px; padding: 12px 14px;
