@@ -2,6 +2,25 @@
 horizons explore page lol
 horizons repo [here](https://github.com/hackclub/horizons)
 
+## run
+### backend
+```bash
+git clone https://github.com/utkrstht/horizons-explore
+
+# setup backend
+cd backend
+pip install -r requirements.txt
+
+# populate .env.example with the values, secret_key can be a random string
+# rename .env.example to .env
+cp .env.example .env
+
+# run server
+python server.py
+```
+### frontend
+use live server or something idk man
+
 ## how
 scrape scrape scrape  
 woa pretty ui
