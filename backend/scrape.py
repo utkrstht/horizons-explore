@@ -68,7 +68,3 @@ def scheduler_loop():
         idle_seconds = schedule.idle_seconds()
         print("sleeping for ", idle_seconds)
         time.sleep(idle_seconds)
-
-if __name__ == "__main__":
-    # scrape every day :p
-    threading.Thread(target=scheduler_loop, daemon=True).start()

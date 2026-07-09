@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 import threading
 from dotenv import load_dotenv
+from scrape import scheduler_loop
 
 load_dotenv()
 
@@ -301,5 +302,8 @@ def report_comment():
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }])
     return jsonify({"ok": True})
+
+# scrape every day :p
+threading.Thread(target=scheduler_loop, daemon=True).start()
 
 app.run(host="0.0.0.0", port=6767)
