@@ -475,24 +475,45 @@ async function submitComment(form) {
   btn.textContent = "Post";
 }
 
-async function reportComment(btn) {
-  const commentId = parseInt(btn.dataset.commentId);
-  const projectId = parseInt(btn.dataset.projectId);
-  btn.disabled = true;
-  btn.textContent = "Reporting...";
-  try {
-    await fetch(`${ORIGIN}/api/comment-report`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ commentId, projectId }),
-    });
-    btn.textContent = "Reported";
-    btn.style.opacity = "0.4";
-    btn.style.pointerEvents = "none";
-  } catch {
-    btn.textContent = "Failed";
-    btn.disabled = false;
-  }
+function reportComment(btn) {
+  const existing = btn.parentElement.querySelector(".report-popup");
+  if (existing) { existing.remove(); return; }
+
+  const popup = document.createElement("div");
+  popup.className = "report-popup";
+  popup.innerHTML = `
+    <div class="report-popup-text">Report this comment?</div>
+    <div class="report-popup-actions">
+      <button class="report-popup-yes">Yes, Report</button>
+      <button class="report-popup-no">Cancel</button>
+    </div>
+  `;
+  btn.parentElement.appendChild(popup);
+
+  popup.querySelector(".report-popup-yes").addEventListener("click", async () => {
+    const commentId = parseInt(btn.dataset.commentId);
+    const projectId = parseInt(btn.dataset.projectId);
+    popup.remove();
+    btn.disabled = true;
+    btn.textContent = "Reporting...";
+    try {
+      await fetch(`${ORIGIN}/api/comment-report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ commentId, projectId }),
+      });
+      btn.textContent = "Reported";
+      btn.style.opacity = "0.4";
+      btn.style.pointerEvents = "none";
+    } catch {
+      btn.textContent = "Failed";
+      btn.disabled = false;
+    }
+  });
+
+  popup.querySelector(".report-popup-no").addEventListener("click", () => {
+    popup.remove();
+  });
 }
 
 function closeModal() {
