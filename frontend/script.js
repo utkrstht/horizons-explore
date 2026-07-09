@@ -20,7 +20,7 @@ const TYPE_LABELS = {
   mobile_app: "Mobile",
 };
 
-const API = document.currentScript.dataset.api || "http://127.0.0.1:6767/projects.json";
+const API = document.currentScript.dataset.api || "/projects.json";
 const ORIGIN = API.replace(/\/projects\.json.*$/, "");
 
 const componentCache = {};

@@ -24,7 +24,6 @@ BASE = Path(__file__).parent
 _oauth_states = set()
 
 def _update_json(path, fn):
-    """Atomically read JSON, apply fn(data), and write back."""
     with _file_lock:
         raw = path.read_bytes()
         data = json.loads(raw) if raw.strip() else ({} if path.name == "tokens.json" else [])
@@ -33,7 +32,6 @@ def _update_json(path, fn):
         return result
 
 def _read_json(path):
-    """Thread-safe JSON read."""
     with _file_lock:
         raw = path.read_bytes()
         return json.loads(raw) if raw.strip() else ({} if path.name == "tokens.json" else [])
@@ -64,6 +62,7 @@ COMMENTS_FILE = BASE / "data" / "comments.json"
 COMMENT_REPORTS_FILE = BASE / "data" / "comment-reports.json"
 TOKENS_FILE = BASE / "data" / "tokens.json"
 
+(BASE / "data").mkdir(parents=True, exist_ok=True)
 for f in [REPORTS_FILE, COMMENTS_FILE, COMMENT_REPORTS_FILE]:
     if not f.exists() or f.stat().st_size == 0:
         f.write_text("[]", "utf-8")
@@ -100,7 +99,8 @@ def get_user():
 @app.after_request
 def cors(resp):
     origin = request.headers.get("Origin", "")
-    if origin and ("localhost" in origin or "127.0.0.1" in origin):
+    allowed = FRONTEND_ORIGIN
+    if origin and (origin == allowed or "localhost" in origin or "127.0.0.1" in origin):
         resp.headers["Access-Control-Allow-Origin"] = origin
         resp.headers["Access-Control-Allow-Credentials"] = "true"
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"

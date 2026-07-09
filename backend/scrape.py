@@ -68,3 +68,6 @@ def scheduler_loop():
         idle_seconds = schedule.idle_seconds()
         print("sleeping for ", idle_seconds)
         time.sleep(idle_seconds or 60)
+
+if __name__ == "__main__":
+    asyncio.run(main())
