@@ -41,7 +41,6 @@ let filtered = [];
 let activeTypes = new Set();
 let authUser = null;
 let authToken = localStorage.getItem("authToken") || null;
-let currentReplyTo = null;
 const PAGE_SIZE = 36;
 let currentPage = 1;
 let cardTemplate = "";
@@ -259,19 +258,9 @@ function openModal(p) {
   const existingComments = document.getElementById("commentsWrap");
   if (!existingComments) {
     document.getElementById("reportWrap").insertAdjacentHTML("afterend", componentCache.comments);
-    document.getElementById("hcSignIn").addEventListener("click", () => {
-      window.location.href = `${ORIGIN}/api/auth/login`;
-    });
-    document.getElementById("commentSubmit").addEventListener("click", submitComment);
-    document.getElementById("commentText").addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitComment(); }
-    });
-    document.getElementById("commentReplyCancel").addEventListener("click", cancelReply);
   }
   document.getElementById("commentsWrap").dataset.projectId = p.projectId;
-  document.getElementById("commentText").value = "";
-  document.getElementById("commentError").textContent = "";
-  document.getElementById("commentError").style.display = "none";
+  closeCommentForm();
   renderCommentAuth();
   loadComments(p.projectId);
 
@@ -322,16 +311,17 @@ async function submitReport() {
 }
 
 function renderCommentAuth() {
-  const auth = document.getElementById("commentAuth");
-  const reply = document.getElementById("commentReply");
-  const userLabel = document.getElementById("commentReplyUser");
+  const container = document.getElementById("commentTopActions");
   if (authUser) {
-    auth.style.display = "none";
-    reply.style.display = "block";
-    userLabel.textContent = `Commenting as ${esc(authUser.name)}`;
+    container.innerHTML = `<button class="comment-top-btn" id="commentTopBtn">Comment</button>`;
+    document.getElementById("commentTopBtn").addEventListener("click", () => {
+      openCommentForm(null);
+    });
   } else {
-    auth.style.display = "block";
-    reply.style.display = "none";
+    container.innerHTML = `<button class="hc-signin" id="hcSignIn">Sign in with Hack Club</button>`;
+    document.getElementById("hcSignIn").addEventListener("click", () => {
+      window.location.href = `${ORIGIN}/api/auth/login`;
+    });
   }
 }
 
@@ -371,16 +361,54 @@ function renderComment(c) {
   return html;
 }
 
-function setReplyTo(commentId, username) {
-  currentReplyTo = { id: commentId, username };
-  document.getElementById("commentReplyToName").textContent = `@${username}`;
-  document.getElementById("commentReplyTo").style.display = "flex";
-  document.getElementById("commentText").focus();
+function openCommentForm(parentId, username) {
+  closeCommentForm();
+
+  let replyingHtml = '';
+  if (username) {
+    replyingHtml = `<div class="comment-form-replying">Replying to <strong>@${esc(username)}</strong></div>`;
+  }
+
+  const isTopLevel = !parentId;
+  const html = `
+    <div class="comment-form${isTopLevel ? ' comment-form--top' : ''}" data-parent-id="${parentId !== null ? parentId : ''}">
+      <div class="comment-form-user">Commenting as ${esc(authUser.name)}</div>
+      ${replyingHtml}
+      <textarea class="comment-text" placeholder="Write a comment..." rows="2"></textarea>
+      <div class="comment-actions">
+        <button class="comment-submit" type="button">Post</button>
+        <button class="comment-cancel" type="button">Cancel</button>
+      </div>
+      <p class="comment-error" style="display:none"></p>
+    </div>
+  `;
+
+  if (parentId) {
+    const btn = document.querySelector(`.comment-reply-btn[data-comment-id="${parentId}"]`);
+    if (btn) {
+      btn.closest('.comment-actions-row').insertAdjacentHTML('afterend', html);
+    }
+  } else {
+    document.querySelector('.comments-header').insertAdjacentHTML('afterend', html);
+  }
+
+  const form = document.querySelector('.comment-form');
+  if (form) {
+    form.querySelector('.comment-text').focus();
+    form.querySelector('.comment-cancel').addEventListener('click', closeCommentForm);
+    form.querySelector('.comment-submit').addEventListener('click', () => submitComment(form));
+    form.querySelector('.comment-text').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        submitComment(form);
+      }
+    });
+  }
 }
 
-function cancelReply() {
-  currentReplyTo = null;
-  document.getElementById("commentReplyTo").style.display = "none";
+function closeCommentForm() {
+  const existing = document.querySelector('.comment-form');
+  if (existing) existing.remove();
 }
 
 async function loadComments(projectId) {
@@ -398,7 +426,7 @@ async function loadComments(projectId) {
       });
       list.querySelectorAll(".comment-reply-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          setReplyTo(parseInt(btn.dataset.commentId), btn.dataset.username);
+          openCommentForm(parseInt(btn.dataset.commentId), btn.dataset.username);
         });
       });
     }
@@ -407,11 +435,12 @@ async function loadComments(projectId) {
   }
 }
 
-async function submitComment() {
-  const wrap = document.getElementById("commentsWrap");
-  const projectId = parseInt(wrap.dataset.projectId);
-  const text = document.getElementById("commentText").value.trim();
-  const error = document.getElementById("commentError");
+async function submitComment(form) {
+  const parentId = form.dataset.parentId ? parseInt(form.dataset.parentId) : null;
+  const projectId = parseInt(document.getElementById("commentsWrap").dataset.projectId);
+  const textarea = form.querySelector('.comment-text');
+  const error = form.querySelector('.comment-error');
+  const text = textarea.value.trim();
 
   if (!text) { error.textContent = "Comment cannot be empty."; error.style.display = "block"; return; }
   if (text.length > 1000) { error.textContent = "Comment is too long (max 1000 chars)."; error.style.display = "block"; return; }
@@ -419,12 +448,12 @@ async function submitComment() {
     error.textContent = "Comment contains inappropriate language."; error.style.display = "block"; return;
   }
 
-  const btn = document.getElementById("commentSubmit");
+  const btn = form.querySelector('.comment-submit');
   btn.disabled = true;
   btn.textContent = "Posting...";
   try {
     const body = { projectId, text };
-    if (currentReplyTo) body.parentId = currentReplyTo.id;
+    if (parentId) body.parentId = parentId;
     const resp = await fetch(`${ORIGIN}/api/comments`, {
       method: "POST",
       headers: apiHeaders(),
@@ -432,9 +461,7 @@ async function submitComment() {
     });
     const data = await resp.json();
     if (data.ok) {
-      document.getElementById("commentText").value = "";
-      error.style.display = "none";
-      cancelReply();
+      closeCommentForm();
       await loadComments(projectId);
     } else {
       error.textContent = data.error || "Failed to post comment.";
@@ -445,7 +472,7 @@ async function submitComment() {
     error.style.display = "block";
   }
   btn.disabled = false;
-  btn.textContent = "Post comment";
+  btn.textContent = "Post";
 }
 
 async function reportComment(btn) {

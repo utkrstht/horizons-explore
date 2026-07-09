@@ -314,8 +314,8 @@ body {
 .report-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 .report-thanks { font-size: 14px; font-weight: 700; color: var(--green); margin: 0; display: none; }
 .comments-wrap { margin-top: 28px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 16px; }
-.comments-heading { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
-.comments-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; max-height: 350px; overflow-y: auto; }
+.comments-heading { font-size: 18px; font-weight: 800; }
+.comments-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
 .comments-empty { font-size: 14px; color: var(--gray); font-style: italic; padding: 8px 0; }
 .comment { padding: 14px 16px; background: rgba(0,0,0,0.03); border-radius: 12px; border: 2px solid rgba(0,0,0,0.08); }
 .comment-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
@@ -328,25 +328,29 @@ body {
   text-underline-offset: 2px;
 }
 .comment-report:hover { color: var(--red); }
-.comments-form { display: flex; flex-direction: column; gap: 12px; }
+.comments-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.comment-top-btn {
+  font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  padding: 8px 18px; border: 2.5px solid var(--black); border-radius: 100px;
+  background: var(--black); color: var(--cream); transition: background 0.15s;
+  white-space: nowrap;
+}
+.comment-top-btn:hover { background: #333; }
 .comment-auth { text-align: center; padding: 20px 0; }
-.comment-reply { display: none; }
-.comment-reply-user { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
 .hc-signin {
   font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
   padding: 12px 28px; border: 2.5px solid var(--red); border-radius: 12px;
   background: var(--red); color: var(--cream); transition: background 0.15s;
   display: inline-flex; align-items: center; gap: 8px;
 }
-.hc-signin-icon { height: 32px; width: auto; display: block; position: relative; z-index: 1; }
 .hc-signin:hover { background: #333; }
 .comment-text {
   font-family: inherit; font-size: 14px; padding: 12px 14px;
   border: 2.5px solid var(--black); border-radius: 12px; background: var(--cream); outline: none; width: 100%;
+  resize: vertical;
 }
 .comment-text:focus { border-color: var(--accent); }
-.comment-text { resize: vertical; }
-.comment-actions { display: flex; gap: 10px; margin-top: 4px; }
+.comment-actions { display: flex; gap: 10px; margin-top: 8px; }
 .comment-submit {
   font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
   padding: 10px 24px; border: 2.5px solid var(--black); border-radius: 12px;
@@ -354,8 +358,14 @@ body {
 }
 .comment-submit:hover { background: #333; }
 .comment-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.comment-cancel {
+  font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  padding: 10px 24px; border: 2.5px solid var(--black); border-radius: 12px;
+  background: transparent; color: var(--black); transition: background 0.15s;
+}
+.comment-cancel:hover { background: rgba(0,0,0,0.08); }
 .comment-error { font-size: 13px; font-weight: 700; color: var(--red); margin: 0; display: none; padding: 4px 0; }
-.comment-actions-row { display: flex; gap: 12px; margin-top: 6px; }
+.comment-actions-row { display: flex; gap: 12px; margin-top: 8px; }
 .comment-reply-btn {
   background: none; border: none; font-family: inherit; font-size: 11px; font-weight: 700;
   color: var(--purple); cursor: pointer; padding: 0; text-decoration: underline;
@@ -373,21 +383,21 @@ body {
   gap: 8px;
   margin-top: 8px;
 }
-.comment-reply-to {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--gray);
-  padding: 6px 0;
+.comment-form {
+  padding: 14px 16px;
+  background: rgba(0,0,0,0.03);
+  border-radius: 12px;
+  border: 2px solid rgba(0,0,0,0.08);
+  margin-top: 8px;
 }
-.comment-reply-cancel {
-  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
-  padding: 2px 10px; border: 2px solid var(--black); border-radius: 8px;
-  background: transparent; color: var(--black); transition: background 0.15s;
+.comment-form--top {
+  padding: 20px 24px;
+  background: rgba(0,0,0,0.05);
+  border-color: rgba(0,0,0,0.15);
+  margin: 16px 0;
 }
-.comment-reply-cancel:hover { background: rgba(0,0,0,0.08); }
+.comment-form-user { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--gray); }
+.comment-form-replying { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--gray); }
 @media (max-width: 600px) {
   .top { padding: 20px 18px 12px; }
   .logo { height: 50px; }
