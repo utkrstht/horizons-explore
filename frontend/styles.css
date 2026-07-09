@@ -365,13 +365,16 @@ body {
 }
 .comment-cancel:hover { background: rgba(0,0,0,0.08); }
 .comment-error { font-size: 13px; font-weight: 700; color: var(--red); margin: 0; display: none; padding: 4px 0; }
-.comment-actions-row { display: flex; gap: 12px; margin-top: 8px; }
+.comment-actions-row { display: flex; gap: 6px; margin-top: 8px; }
 .comment-reply-btn {
-  background: none; border: none; font-family: inherit; font-size: 11px; font-weight: 700;
-  color: var(--purple); cursor: pointer; padding: 0; text-decoration: underline;
-  text-underline-offset: 2px;
+  display: inline-flex; align-items: center; gap: 4px;
+  font-family: inherit; font-size: 12px; font-weight: 700;
+  color: var(--gray); cursor: pointer; padding: 4px 10px; border-radius: 8px;
+  border: 2px solid rgba(0,0,0,0.12); background: transparent;
+  transition: all 0.15s;
 }
-.comment-reply-btn:hover { color: #5a5ad4; }
+.comment-reply-btn:hover { color: var(--purple); border-color: var(--purple); background: rgba(125,125,233,0.08); }
+.comment-reply-btn svg { flex-shrink: 0; }
 .comment--nested {
   margin-left: 20px;
   border-left: 3px solid rgba(0,0,0,0.12);
