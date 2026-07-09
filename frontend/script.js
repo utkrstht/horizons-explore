@@ -532,4 +532,20 @@ function esc(s) {
   return d.innerHTML;
 }
 
+const scrollWarning = document.createElement("div");
+scrollWarning.className = "scroll-warning";
+scrollWarning.textContent = "twin you're scrolling the wrong way";
+document.body.appendChild(scrollWarning);
+
+let scrollTimer;
+window.addEventListener("scroll", () => {
+  if (window.scrollX > 10) {
+    scrollWarning.classList.add("visible");
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => scrollWarning.classList.remove("visible"), 3000);
+  } else {
+    scrollWarning.classList.remove("visible");
+  }
+});
+
 load();
