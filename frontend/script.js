@@ -318,7 +318,7 @@ function renderCommentAuth() {
       openCommentForm(null);
     });
   } else {
-    container.innerHTML = `<button class="hc-signin" id="hcSignIn">Sign in with Hack Club</button>`;
+    container.innerHTML = `<button class="hc-signin" id="hcSignIn"><svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M3 2h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm2 3v10h3V5H5zm5 0v10h3V5h-3z" fill="#fff"/><rect x="2" y="2" width="16" height="16" rx="2" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M5 5h3v3H5V5zm5 0h3v3h-3V5z" fill="#fff"/></svg>Sign in with Hack Club</button>`;
     document.getElementById("hcSignIn").addEventListener("click", () => {
       window.location.href = `${ORIGIN}/api/auth/login`;
     });
