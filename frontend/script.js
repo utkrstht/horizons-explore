@@ -41,6 +41,7 @@ let filtered = [];
 let activeTypes = new Set();
 let authUser = null;
 let authToken = localStorage.getItem("authToken") || null;
+let currentReplyTo = null;
 const PAGE_SIZE = 36;
 let currentPage = 1;
 let cardTemplate = "";
@@ -265,6 +266,7 @@ function openModal(p) {
     document.getElementById("commentText").addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submitComment(); }
     });
+    document.getElementById("commentReplyCancel").addEventListener("click", cancelReply);
   }
   document.getElementById("commentsWrap").dataset.projectId = p.projectId;
   document.getElementById("commentText").value = "";
@@ -333,6 +335,54 @@ function renderCommentAuth() {
   }
 }
 
+function buildCommentTree(comments) {
+  const map = {};
+  const roots = [];
+  comments.forEach(c => { map[c.id] = { ...c, replies: [] }; });
+  comments.forEach(c => {
+    if (c.parentId && map[c.parentId]) {
+      map[c.parentId].replies.push(map[c.id]);
+    } else {
+      roots.push(map[c.id]);
+    }
+  });
+  return roots;
+}
+
+function renderComment(c) {
+  let html = `<div class="comment${c.parentId ? ' comment--nested' : ''}">`;
+  html += `<div class="comment-meta">`;
+  html += `<span class="comment-user">${esc(c.username)}</span>`;
+  html += `<span class="comment-time">${new Date(c.timestamp).toLocaleString()}</span>`;
+  html += `</div>`;
+  html += `<div class="comment-body">${esc(c.text)}</div>`;
+  html += `<div class="comment-actions-row">`;
+  html += `<button class="comment-report" data-comment-id="${c.id}" data-project-id="${c.projectId}">Report</button>`;
+  if (authUser) {
+    html += `<button class="comment-reply-btn" data-comment-id="${c.id}" data-username="${esc(c.username)}">Reply</button>`;
+  }
+  html += `</div>`;
+  if (c.replies.length > 0) {
+    html += `<div class="comment-replies">`;
+    html += c.replies.map(r => renderComment(r)).join("");
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function setReplyTo(commentId, username) {
+  currentReplyTo = { id: commentId, username };
+  document.getElementById("commentReplyToName").textContent = `@${username}`;
+  document.getElementById("commentReplyTo").style.display = "flex";
+  document.getElementById("commentText").focus();
+}
+
+function cancelReply() {
+  currentReplyTo = null;
+  document.getElementById("commentReplyTo").style.display = "none";
+}
+
 async function loadComments(projectId) {
   const list = document.getElementById("commentsList");
   try {
@@ -341,18 +391,15 @@ async function loadComments(projectId) {
     if (comments.length === 0) {
       list.innerHTML = `<p class="comments-empty">No comments yet.</p>`;
     } else {
-      list.innerHTML = comments.map(c => `
-        <div class="comment">
-          <div class="comment-meta">
-            <span class="comment-user">${esc(c.username)}</span>
-            <span class="comment-time">${new Date(c.timestamp).toLocaleString()}</span>
-          </div>
-          <div class="comment-body">${esc(c.text)}</div>
-          <button class="comment-report" data-comment-id="${c.id}" data-project-id="${c.projectId}">Report</button>
-        </div>
-      `).join("");
+      const tree = buildCommentTree(comments);
+      list.innerHTML = tree.map(c => renderComment(c)).join("");
       list.querySelectorAll(".comment-report").forEach(btn => {
         btn.addEventListener("click", () => reportComment(btn));
+      });
+      list.querySelectorAll(".comment-reply-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setReplyTo(parseInt(btn.dataset.commentId), btn.dataset.username);
+        });
       });
     }
   } catch {
@@ -376,15 +423,18 @@ async function submitComment() {
   btn.disabled = true;
   btn.textContent = "Posting...";
   try {
+    const body = { projectId, text };
+    if (currentReplyTo) body.parentId = currentReplyTo.id;
     const resp = await fetch(`${ORIGIN}/api/comments`, {
       method: "POST",
       headers: apiHeaders(),
-      body: JSON.stringify({ projectId, text }),
+      body: JSON.stringify(body),
     });
     const data = await resp.json();
     if (data.ok) {
       document.getElementById("commentText").value = "";
       error.style.display = "none";
+      cancelReply();
       await loadComments(projectId);
     } else {
       error.textContent = data.error || "Failed to post comment.";

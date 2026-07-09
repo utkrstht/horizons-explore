@@ -264,12 +264,24 @@ def add_comment():
         return jsonify({"ok": False, "error": "Comment too long (max 1000 chars)"}), 400
     if contains_bad_words(text) or contains_bad_words(user.get("name", "")):
         return jsonify({"ok": False, "error": "Comment contains inappropriate language"}), 400
+    parent_id = body.get("parentId")
+    if parent_id is not None:
+        if not isinstance(parent_id, int) or parent_id < 1:
+            return jsonify({"ok": False, "error": "Invalid parentId"}), 400
+        all_comments = _read_json(COMMENTS_FILE)
+        parent = next(
+            (c for c in all_comments if c["id"] == parent_id and c["projectId"] == body["projectId"]),
+            None,
+        )
+        if not parent:
+            return jsonify({"ok": False, "error": "Parent comment not found"}), 400
     _update_json(COMMENTS_FILE, lambda c: c + [{
         "id": len(c) + 1,
         "projectId": body["projectId"],
         "username": user["name"],
         "slack_id": user["slack_id"],
         "text": sanitize(text),
+        "parentId": parent_id,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }])
     return jsonify({"ok": True})
