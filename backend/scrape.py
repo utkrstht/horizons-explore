@@ -67,4 +67,4 @@ def scheduler_loop():
         # optimization :3        
         idle_seconds = schedule.idle_seconds()
         print("sleeping for ", idle_seconds)
-        time.sleep(idle_seconds)
+        time.sleep(idle_seconds or 60)

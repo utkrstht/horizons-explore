@@ -41,9 +41,8 @@ i wan see project
 - hca authentication
 - comment filtering so no bad bad
 
-
 ## hca safety
-we take your name, email, slack id, and openid and i think a few others lol
+we take your name, email, slack id, and i think a few others lol
 it's safe i think so don't worry 
 
 ## ai usage

@@ -268,7 +268,7 @@ body {
 .modal-links a:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--black); }
 .modal-links .external { background: var(--red); color: #fff; box-shadow: 3px 3px 0 0 var(--black); }
 .modal-links .external:hover { transform: scale(1.03); }
-.modal-links .external:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--red); }
+.modal-links .external:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--black); }
 .report-wrap { margin-top: 24px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 12px; }
 .report-toggle {
   background: none; border: none; font-family: inherit; font-size: 13px;
@@ -314,12 +314,16 @@ body {
 .report-actions button {
   font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
   padding: 7px 16px; border: 2.5px solid var(--black); border-radius: 10px;
-  background: white; transition: background 0.15s;
+  background: white;
+  box-shadow: 3px 3px 0 0 var(--black);
+  transition: transform 0.15s;
 }
-.report-actions button:hover { background: rgba(0,0,0,0.06); }
+.report-actions button:hover { transform: scale(1.03); }
+.report-actions button:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--black); }
 .report-submit { background: var(--red) !important; color: white; border-color: var(--red) !important; }
-.report-submit:hover { opacity: 0.85 !important; }
-.report-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.report-submit:hover { opacity: 0.85 !important; transform: scale(1.03) !important; }
+.report-submit:active { transform: scale(0.97) !important; box-shadow: 1px 1px 0 0 var(--black) !important; }
+.report-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
 .report-thanks { font-size: 14px; font-weight: 700; color: var(--green); margin: 0; display: none; }
 .comments-wrap { margin-top: 28px; border-top: 2px solid rgba(0,0,0,0.1); padding-top: 16px; }
 .comments-heading { font-size: 18px; font-weight: 800; }
@@ -345,8 +349,7 @@ body {
   transition: transform 0.15s;
 }
 .comment-top-btn:hover { transform: scale(1.03); }
-.comment-top-btn:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--red); }
-.comment-auth { text-align: center; padding: 20px 0; }
+.comment-top-btn:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--black); }
 .hc-signin {
   display: inline-flex; align-items: center; gap: 10px;
   padding: 10px 20px; border: 3px solid var(--black); border-radius: 12px;

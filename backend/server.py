@@ -277,7 +277,7 @@ def add_comment():
         if not parent:
             return jsonify({"ok": False, "error": "Parent comment not found"}), 400
     _update_json(COMMENTS_FILE, lambda c: c + [{
-        "id": len(c) + 1,
+        "id": (max(cc["id"] for cc in c) if c else 0) + 1,
         "projectId": body["projectId"],
         "username": user["name"],
         "slack_id": user["slack_id"],
