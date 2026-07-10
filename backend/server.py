@@ -11,7 +11,8 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlencode
 import threading
 from dotenv import load_dotenv
-from scrape import scheduler_loop
+from scrape import scheduler_loop, main
+import asyncio
 
 load_dotenv()
 
@@ -389,5 +390,7 @@ def admin_delete_project():
 
 # scrape every day :p
 threading.Thread(target=scheduler_loop, daemon=True).start()
+
+asyncio.run(main())
 
 app.run(host="0.0.0.0", port=6767)
