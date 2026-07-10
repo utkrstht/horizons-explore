@@ -1,9 +1,17 @@
 # horizons-explore
-horizons explore page lol  
+horizons explore page for horizons.hackclub.com
 horizons repo [here](https://github.com/hackclub/horizons)
 
 ## run
+instructions for running explore page locally
 ### backend
+.env values:
+- HCA_CLIENT_ID - Client ID for HCA OAuth app
+- HCA_CLIENT_SECRET - Client Secret for HCA OAuth app
+- FRONTEND_ORIGIN - URL for frontend origin
+- HCA_REDIRECT_URI - Redirect URL for HCA OAuth app
+
+after populating .env:  
 ```bash
 git clone https://github.com/utkrstht/horizons-explore
 
@@ -11,7 +19,7 @@ git clone https://github.com/utkrstht/horizons-explore
 cd backend
 pip install -r requirements.txt
 
-# populate .env.example with the values, secret_key can be a random string
+# populate .env.example with the values
 # rename .env.example to .env
 cp .env.example .env
 
@@ -19,13 +27,15 @@ cp .env.example .env
 python server.py
 ```
 ### frontend
-use live server or something idk man
+setup frontend to send requests to local backend:
+- on line 40, where script.js is imported, change the data-api variable to `http://localhost:6767/project.json" or your backend url
+```bash
+cd frontend/
 
-## how
-scrape scrape scrape  
-woa pretty ui
-
-note that this scrapes all projects, including unapproved and unshipped.
+# start http server
+py -m http.server 8080
+```
+now, visit `http://localhost:8080`!
 
 ## why
 fym why  
@@ -40,6 +50,7 @@ i wan see project
 - report comment
 - hca authentication
 - comment filtering so no bad bad
+- admin panel
 
 ## hca safety
 we take your name, email, slack id, and i think a few others lol  
