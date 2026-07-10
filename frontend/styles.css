@@ -257,6 +257,7 @@ body {
   margin-bottom: 16px;
 }
 .modal-desc { font-size: 15px; line-height: 1.6; white-space: pre-wrap; margin-bottom: 20px; color: rgba(0,0,0,0.8); }
+.modal-hours { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--purple); }
 .modal-links { display: flex; flex-wrap: wrap; gap: 10px; }
 .modal-links a {
   display: inline-flex;

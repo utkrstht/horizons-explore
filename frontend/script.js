@@ -251,6 +251,25 @@ function openModal(p) {
   if (p.readmeUrl) addLink(p.readmeUrl, "README");
   if (p.journalUrl) addLink(p.journalUrl, "Journal");
 
+  const hoursEl = document.getElementById("modalHours");
+  if (hoursEl) {
+    hoursEl.textContent = "Loading hours...";
+    hoursEl.style.opacity = "0.5";
+    fetch(`${ORIGIN}/api/projects/${p.projectId}/hours`)
+      .then(r => r.json())
+      .then(d => {
+        hoursEl.style.opacity = "1";
+        if (d.totalHours != null) {
+          const h = Math.floor(d.totalHours);
+          const m = Math.round((d.totalHours - h) * 60);
+          hoursEl.textContent = `⏱ ${h}h ${m}m spent`;
+        } else {
+          hoursEl.style.display = "none";
+        }
+      })
+      .catch(() => { hoursEl.style.display = "none"; });
+  }
+
   const existingReport = document.getElementById("reportWrap");
   if (!existingReport) {
     document.getElementById("modalLinks").insertAdjacentHTML("afterend", componentCache.report);

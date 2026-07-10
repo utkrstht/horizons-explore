@@ -57,6 +57,7 @@ HCA_CLIENT_SECRET = os.environ.get("HCA_CLIENT_SECRET", "")
 HCA_REDIRECT_URI = os.environ.get(
     "HCA_REDIRECT_URI", "http://localhost:6767/api/auth/callback"
 )
+SESSION_ID = os.environ.get("SESSION_ID", "")
 
 REPORTS_FILE = BASE / "data" / "reports.json"
 COMMENTS_FILE = BASE / "data" / "comments.json"
@@ -305,6 +306,21 @@ def report_comment():
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }])
     return jsonify({"ok": True})
+
+@app.route("/api/projects/<int:project_id>/hours")
+def project_hours(project_id):
+    if not SESSION_ID:
+        return jsonify({"hours": None})
+    try:
+        req = Request(
+            f"https://horizons.hackclub.com/api/reviewer/projects/{project_id}/hour-breakdown",
+            headers={"Cookie": f"sessionId={SESSION_ID}"},
+        )
+        with urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read())
+        return jsonify(data)
+    except Exception:
+        return jsonify({"hours": None})
 
 @app.route("/api/admin/check")
 def admin_check():
