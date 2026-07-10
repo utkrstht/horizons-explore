@@ -55,6 +55,15 @@ body {
 .logo { height: 70px; width: auto; display: block; position: relative; z-index: 1; }
 .sub { font-size: 20px; font-weight: 800; color: var(--black); position: relative; z-index: 1; }
 #stats { font-size: 14px; font-weight: 700; color: var(--gray); margin-left: auto; position: relative; z-index: 1; }
+.admin-btn {
+  font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  padding: 6px 16px; border: 2.5px solid var(--black); border-radius: 100px;
+  background: var(--purple); color: #fff; text-decoration: none;
+  box-shadow: 3px 3px 0 0 var(--black);
+  transition: transform 0.15s; position: relative; z-index: 1;
+}
+.admin-btn:hover { transform: scale(1.03); }
+.admin-btn:active { transform: scale(0.97); box-shadow: 1px 1px 0 0 var(--black); }
 .controls {
   padding: 20px 32px;
   display: flex;

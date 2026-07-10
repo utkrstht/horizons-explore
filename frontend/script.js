@@ -77,6 +77,21 @@ async function load() {
   }
   await checkAuth();
 
+  if (authUser) {
+    fetch(`${ORIGIN}/api/admin/check`, { headers: apiHeaders() })
+      .then(r => r.json())
+      .then(d => {
+        if (d.admin) {
+          const btn = document.createElement("a");
+          btn.href = `admin/admin.html?token=${encodeURIComponent(authToken)}&api=${encodeURIComponent(ORIGIN)}`;
+          btn.className = "admin-btn";
+          btn.textContent = "Admin";
+          document.querySelector(".top").appendChild(btn);
+        }
+      })
+      .catch(() => {});
+  }
+
   const [modalHtml, cardHtml, reportHtml, commentsHtml] = await Promise.all([
     loadComponent("project-modal"),
     loadComponent("card"),
