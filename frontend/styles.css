@@ -186,6 +186,10 @@ body {
   flex: 1;
 }
 .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.card-hours {
+  font-size: 12px; font-weight: 700; color: var(--purple);
+  min-height: 16px;
+}
 .type-badge {
   display: inline-block;
   padding: 3px 10px;

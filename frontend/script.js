@@ -202,6 +202,28 @@ function renderGrid() {
     });
   });
 
+  const hourEls = grid.querySelectorAll(".card-hours");
+  if (hourEls.length > 0) {
+    const ids = [...hourEls].map(el => parseInt(el.dataset.projectId)).filter(Boolean);
+    fetch(`${ORIGIN}/api/projects/hours`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        hourEls.forEach(el => {
+          const h = data[el.dataset.projectId];
+          if (h != null) {
+            const hours = Math.floor(h);
+            const mins = Math.round((h - hours) * 60);
+            el.textContent = `⏱ ${hours}h ${mins}m`;
+          }
+        });
+      })
+      .catch(() => {});
+  }
+
   renderPagination(totalPages);
 }
 
