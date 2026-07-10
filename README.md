@@ -1,5 +1,5 @@
 # horizons-explore
-horizons explore page lol
+horizons explore page lol  
 horizons repo [here](https://github.com/hackclub/horizons)
 
 ## run
@@ -42,17 +42,17 @@ i wan see project
 - comment filtering so no bad bad
 
 ## hca safety
-we take your name, email, slack id, and i think a few others lol
+we take your name, email, slack id, and i think a few others lol  
 it's safe i think so don't worry 
 
 ## ai usage
-very.
-frontend first and second revision
-scraper first revision
-server toctou bug fixes
+very.  
+frontend first and second revision  
+scraper first revision  
+server toctou bug fixes  
 
 ## epic outro
-made with very love
-ily twin <3
-copyleft utkrstht
+made with very love  
+ily twin <3  
+copyleft utkrstht  
 
